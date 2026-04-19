@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SvS — State 3174 vs 3126</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --panel: #0a0a12;
+    --panel-2: #12121e;
+    --border: #222238;
+    --text: #e8e8f0;
+    --muted: #8a8aa8;
+    --accent: #00F0FF;
+    --r5: #3B5BFF;
+    --r4: #D900FF;
+    --r3: #00F0FF;
+    --r2: #FFD500;
+    --r1: #FF3B6B;
+    --a1: #00F0FF;
+    --a2: #D900FF;
+    --a3: #FFD500;
+    --a4: #FF3B6B;
+    --a5: #3B5BFF;
+    --a6: #00FF88;
+    --a7: #FF8800;
+    --a8: #B266FF;
+    --a9: #FF00AA;
+    --a10: #88FF00;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Share Tech Mono', 'Noto Sans KR', monospace; }
+  h1, h2, h3, .title { font-family: 'Orbitron', sans-serif; letter-spacing: 0.05em; }
+  .header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #0a0a18 0%, #000 100%);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .header h1 {
+    margin: 0; font-size: 20px; font-weight: 900;
+    background: linear-gradient(90deg, #00F0FF, #D900FF, #FFD500);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .header .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 14px; padding: 12px 24px;
+    border-bottom: 1px solid var(--border); background: var(--panel);
+    align-items: center;
+  }
+  .toolbar-group {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .toolbar-group > .label {
+    font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em;
+  }
+  .toggle-group {
+    display: flex; gap: 0; border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
+  }
+  .toggle-btn {
+    background: transparent; color: var(--muted); border: none; padding: 6px 12px;
+    font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 0.08em;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .toggle-btn:hover { color: var(--text); background: rgba(0, 240, 255, 0.08); }
+  .toggle-btn.active { background: var(--accent); color: #000; font-weight: 700; }
+
+  .filter-chips {
+    display: flex; flex-wrap: wrap; gap: 4px;
+  }
+  .chip {
+    background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 3px;
+    padding: 4px 8px; font-size: 10px; font-family: 'Share Tech Mono', monospace;
+    cursor: pointer; transition: all 0.15s; user-select: none;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--text); }
+  .chip.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+  .chip.rank-R5.active { background: var(--r5); border-color: var(--r5); color: #fff; }
+  .chip.rank-R4.active { background: var(--r4); border-color: var(--r4); color: #fff; }
+  .chip.rank-R3.active { background: var(--r3); border-color: var(--r3); color: #000; }
+  .chip.rank-R2.active { background: var(--r2); border-color: var(--r2); color: #000; }
+  .chip.rank-R1.active { background: var(--r1); border-color: var(--r1); color: #fff; }
+
+  .filter-select-all {
+    font-size: 9px; color: var(--muted); cursor: pointer; margin-left: 6px; text-decoration: underline;
+  }
+  .filter-select-all:hover { color: var(--accent); }
+
+  .main { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); min-height: calc(100vh - 160px); }
+  .state-col { background: var(--bg); padding: 16px; overflow: hidden; }
+  .state-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .state-header .name { font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 900; color: var(--accent); }
+  .state-header .total { font-size: 12px; color: var(--muted); }
+  .state-header .total strong { color: var(--text); }
+
+  .alliance-chart {
+    margin-bottom: 16px; padding: 10px 8px 8px 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 4px;
+  }
+  .alliance-title {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700;
+    color: var(--text); margin: 0 4px 6px 4px;
+  }
+  .alliance-title .total { color: var(--muted); font-weight: 400; font-size: 11px; }
+  .chart-wrap { position: relative; width: 100%; }
+  .chart-wrap svg { display: block; width: 100%; }
+
+  .state-chart {
+    padding: 14px 8px 10px 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 4px;
+  }
+
+  .bar { cursor: pointer; transition: opacity 0.15s; }
+  .bar:hover { opacity: 0.75; }
+  .bar-group.selected .bar { stroke: #fff; stroke-width: 1.5; }
+  .axis-text { fill: #bbb; font-family: 'Share Tech Mono', monospace; font-size: 9px; }
+  .axis-text-small { fill: #888; font-family: 'Share Tech Mono', monospace; font-size: 8px; }
+  .grid-line { stroke: #666; stroke-dasharray: 3,3; stroke-width: 0.6; opacity: 0.35; }
+
+  .table-panel {
+    margin-top: 6px; background: var(--panel-2); border: 1px solid var(--accent);
+    border-radius: 4px; padding: 10px 12px; max-height: 320px; overflow-y: auto;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+  }
+  .table-panel-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    font-family: 'Orbitron', sans-serif; font-size: 11px;
+  }
+  .table-panel-header .title { color: var(--accent); }
+  .table-panel-header .close {
+    background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer;
+    padding: 0 4px;
+  }
+  .table-panel-header .close:hover { color: var(--r1); }
+  table.players {
+    width: 100%; border-collapse: collapse; font-size: 11px;
+  }
+  table.players th {
+    text-align: left; padding: 4px 8px; color: var(--muted); font-weight: 400;
+    text-transform: uppercase; letter-spacing: 0.1em; font-size: 9px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: var(--panel-2);
+  }
+  table.players td {
+    padding: 4px 8px; border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  table.players tr:hover td { background: rgba(0, 240, 255, 0.05); }
+  .rank-badge {
+    display: inline-block; padding: 1px 6px; border-radius: 2px; font-size: 10px; font-weight: 700;
+    min-width: 22px; text-align: center;
+  }
+  .rank-badge.R5 { background: var(--r5); color: #fff; }
+  .rank-badge.R4 { background: var(--r4); color: #fff; }
+  .rank-badge.R3 { background: var(--r3); color: #000; }
+  .rank-badge.R2 { background: var(--r2); color: #000; }
+  .rank-badge.R1 { background: var(--r1); color: #fff; }
+
+  .legend {
+    display: flex; gap: 14px; justify-content: center; margin-bottom: 10px; font-size: 10px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; color: var(--text); }
+  .legend-swatch { width: 12px; height: 12px; border-radius: 2px; }
+
+  .empty { color: var(--muted); font-style: italic; padding: 20px; text-align: center; }
+
+  @media (max-width: 1100px) {
+    .main { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>SvS — STATE 3174 vs 3126</h1>
+  <div class="sub">Alliance Power Distribution · 25M buckets · click a bar to see the players in it</div>
+</div>
+
+<div class="toolbar">
+  <div class="toolbar-group">
+    <span class="label">View</span>
+    <div class="toggle-group" id="viewToggle">
+      <button class="toggle-btn active" data-view="alliance">By Alliance</button>
+      <button class="toggle-btn" data-view="state">By State</button>
+    </div>
+  </div>
+
+  <div class="toolbar-group" id="colorModeGroup" style="display:none;">
+    <span class="label">Color by</span>
+    <div class="toggle-group" id="colorToggle">
+      <button class="toggle-btn active" data-color="rank">Rank</button>
+      <button class="toggle-btn" data-color="alliance">Alliance</button>
+    </div>
+  </div>
+
+  <div class="toolbar-group">
+    <span class="label">3174 Alliances <span class="filter-select-all" data-clear="alliance-3174">all</span></span>
+    <div class="filter-chips" id="filter-alliance-3174"></div>
+  </div>
+
+  <div class="toolbar-group">
+    <span class="label">3126 Alliances <span class="filter-select-all" data-clear="alliance-3126">all</span></span>
+    <div class="filter-chips" id="filter-alliance-3126"></div>
+  </div>
+
+  <div class="toolbar-group">
+    <span class="label">Rank <span class="filter-select-all" data-clear="rank">all</span></span>
+    <div class="filter-chips" id="filter-rank"></div>
+  </div>
+
+  <div class="toolbar-group">
+    <span class="label">Power <span class="filter-select-all" data-clear="power">all</span></span>
+    <div class="filter-chips" id="filter-power"></div>
+  </div>
+
+  <div class="toolbar-group">
+    <span class="label">Furnace <span class="filter-select-all" data-clear="furnace">all</span></span>
+    <div class="filter-chips" id="filter-furnace"></div>
+  </div>
+</div>
+
+<div class="main" id="main"></div>
+
+<script>
+/* ============ DATA ============ */
+const RAW_DATA = [{"name": "Fiore", "power": 733400000, "rank": "R5", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Spartacus Lu", "power": 248200000, "rank": "R4", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Crixus Lu", "power": 226800000, "rank": "R4", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Hasan", "power": 330100000, "rank": "R4", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Berama Mama", "power": 283100000, "rank": "R4", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Alwaqedi Lu", "power": 206500000, "rank": "R4", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "Alexander Lu", "power": 271500000, "rank": "R4", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Happy", "power": 264200000, "rank": "R4", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "chouandy", "power": 291400000, "rank": "R4", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Black JW", "power": 798600000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "xChaos", "power": 271100000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "#3037 Vio", "power": 274200000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Baby K", "power": 240800000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "VC666", "power": 290100000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "mostafa", "power": 222100000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "PfG_Mafi1a", "power": 183500000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "I Love Winter", "power": 236100000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "LordG789", "power": 152300000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "BatKety", "power": 91500000, "rank": "R3", "furnace": "fc2", "alliance": "DUX", "state": "3126"}, {"name": "Abel", "power": 298000000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Maggie", "power": 202800000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "MARCELO", "power": 235500000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "deniy", "power": 177100000, "rank": "R3", "furnace": "fc3", "alliance": "DUX", "state": "3126"}, {"name": "VALERIA", "power": 200300000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "與你無關A", "power": 213600000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "NA HYUN", "power": 279600000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Sakuta", "power": 173600000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "justarba", "power": 223100000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "Doflamingo", "power": 226200000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "Hanrroro", "power": 144300000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "ScarletFoxx", "power": 49000000, "rank": "R3", "furnace": "f29", "alliance": "DUX", "state": "3126"}, {"name": "stealthwarrior", "power": 148700000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Goose Goose Lu", "power": 190300000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "MeowInTheShadows", "power": 184400000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "The Stoic", "power": 231000000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "LONEK", "power": 208000000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "Coconut", "power": 132100000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Marczi", "power": 179900000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Jankó Lu Cifer", "power": 268300000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Soberano", "power": 258400000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "小小兵", "power": 240400000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Lord Vasyl1711", "power": 151400000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "LaiiChaii", "power": 219700000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "lordugur", "power": 162000000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "unwind", "power": 288300000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Wolf 359", "power": 176700000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Morgan Smith", "power": 189200000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "Macolar", "power": 198800000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "Ciupanezu2911", "power": 194400000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "MaoMao~", "power": 225400000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "TepeM", "power": 206200000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "gloriousjade", "power": 201000000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "layer73", "power": 149700000, "rank": "R3", "furnace": "fc2", "alliance": "DUX", "state": "3126"}, {"name": "Lord Aldacan", "power": 185500000, "rank": "R3", "furnace": "fc3", "alliance": "DUX", "state": "3126"}, {"name": "Luna_바이브", "power": 225600000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "LuLu_", "power": 186800000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "رضوانRADWAN", "power": 118100000, "rank": "R3", "furnace": "fc1", "alliance": "DUX", "state": "3126"}, {"name": "nndmprt", "power": 172600000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "キングシステム", "power": 244700000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Inkara", "power": 243100000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "P@nda", "power": 238200000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Dreaming Loopy", "power": 236500000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Aff", "power": 220200000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "AHMETs", "power": 268500000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "~{ABD~ulRhmaN}~", "power": 190600000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Fier", "power": 326600000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Black Ray", "power": 316200000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Pellet", "power": 149700000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "BG EG 76", "power": 313800000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Hamim", "power": 203200000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "Spadeラマ", "power": 230300000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "M£BUS", "power": 217000000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "_Kaneki", "power": 259500000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Pandå", "power": 257100000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "We_r_Venom", "power": 199900000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "台灣〜魚祥拳", "power": 165000000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "Silent", "power": 202100000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "Sleepy Shuang", "power": 227700000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "BabyGirl`", "power": 218800000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "YuPPie", "power": 232000000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "ILLUMI", "power": 169900000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "Ru6—6Ru", "power": 132400000, "rank": "R3", "furnace": "fc3", "alliance": "DUX", "state": "3126"}, {"name": "Amaya", "power": 150500000, "rank": "R3", "furnace": "fc3", "alliance": "DUX", "state": "3126"}, {"name": "MeLaiiiii", "power": 212700000, "rank": "R3", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "ZEEEHAHAHAHA", "power": 207200000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "Tupac", "power": 192600000, "rank": "R3", "furnace": "fc5", "alliance": "DUX", "state": "3126"}, {"name": "sjrnfl", "power": 78400000, "rank": "R2", "furnace": "fc1", "alliance": "DUX", "state": "3126"}, {"name": "Cameo", "power": 82300000, "rank": "R2", "furnace": "fc1", "alliance": "DUX", "state": "3126"}, {"name": "Raya", "power": 137500000, "rank": "R2", "furnace": "fc2", "alliance": "DUX", "state": "3126"}, {"name": "小猫咪", "power": 132700000, "rank": "R2", "furnace": "fc3", "alliance": "DUX", "state": "3126"}, {"name": "Lynx大猫", "power": 181800000, "rank": "R2", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "selina", "power": 125100000, "rank": "R2", "furnace": "fc3", "alliance": "DUX", "state": "3126"}, {"name": "spicyRay", "power": 138300000, "rank": "R2", "furnace": "fc3", "alliance": "DUX", "state": "3126"}, {"name": "Saber Lu", "power": 65900000, "rank": "R2", "furnace": "f30", "alliance": "DUX", "state": "3126"}, {"name": "Nico Robin", "power": 82600000, "rank": "R2", "furnace": "fc1", "alliance": "DUX", "state": "3126"}, {"name": "La Gordy Bella", "power": 152100000, "rank": "R1", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "Feignheart", "power": 44100000, "rank": "R1", "furnace": "f30", "alliance": "DUX", "state": "3126"}, {"name": "dhavan145gc", "power": 166000000, "rank": "R1", "furnace": "fc4", "alliance": "DUX", "state": "3126"}, {"name": "Lychee", "power": 1500000, "rank": "R1", "furnace": "f12", "alliance": "DUX", "state": "3126"}, {"name": "Cptjack33", "power": 620223, "rank": "R1", "furnace": "f11", "alliance": "DUX", "state": "3126"}, {"name": "Ammar", "power": 350000000, "rank": "R5", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "ϑϑFenrir϶ϵ", "power": 243800000, "rank": "R4", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "Greystoke", "power": 355400000, "rank": "R4", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "IAManiac", "power": 283800000, "rank": "R4", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "Nastasya", "power": 17600000, "rank": "R4", "furnace": "f26", "alliance": "VAL", "state": "3126"}, {"name": "Savaşçı A", "power": 221700000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "NOXX", "power": 198300000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "KaraAslan", "power": 173300000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "Gengi", "power": 210200000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "gretassam", "power": 173900000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "᪶ε Farquad ϕ᪶", "power": 192200000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "mariamrg", "power": 171900000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "Chief Osceola", "power": 224500000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "miixiico", "power": 177500000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "drindron", "power": 199400000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "Thompson", "power": 198000000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "Mery", "power": 161200000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "TÜRKASKERI", "power": 107100000, "rank": "R3", "furnace": "fc2", "alliance": "VAL", "state": "3126"}, {"name": "dnxbxj", "power": 179100000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "aleksei", "power": 187800000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "Black Sky", "power": 164600000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "KSA", "power": 144600000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "Husky", "power": 197800000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "ｐｕｒｐｏｌ", "power": 279400000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "Gemini", "power": 188000000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "RMM", "power": 178800000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "Urubu du pix 1", "power": 99500000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "HanWarlord汉武帝", "power": 177500000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "Shuaiguo95", "power": 200700000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "MaxT", "power": 233000000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "jessrock", "power": 195600000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "Tengu", "power": 174100000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "WijsneuZz", "power": 158500000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "PowPow", "power": 190200000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "ϑϑpikāchū᪶ϑϑ", "power": 259500000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "Apple Blue", "power": 239800000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "Darek1985", "power": 181700000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "Charlene", "power": 157700000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "m@n", "power": 173200000, "rank": "R3", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "IIIIIIII", "power": 236700000, "rank": "R3", "furnace": "fc5", "alliance": "VAL", "state": "3126"}, {"name": "Jessy", "power": 125700000, "rank": "R3", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "AZaRO", "power": 170600000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "PanTomek 2", "power": 171200000, "rank": "R3", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "KasırgaAli", "power": 162400000, "rank": "R2", "furnace": "fc2", "alliance": "VAL", "state": "3126"}, {"name": "Mano", "power": 105800000, "rank": "R2", "furnace": "fc1", "alliance": "VAL", "state": "3126"}, {"name": "那個威仔", "power": 149500000, "rank": "R2", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "BR NEO", "power": 111600000, "rank": "R2", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "good", "power": 179200000, "rank": "R2", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "Loe Semua Anjing", "power": 125400000, "rank": "R2", "furnace": "fc2", "alliance": "VAL", "state": "3126"}, {"name": "Buwahda18", "power": 113600000, "rank": "R2", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "Fxxkthatshxx", "power": 118900000, "rank": "R2", "furnace": "fc1", "alliance": "VAL", "state": "3126"}, {"name": "Winter Soldier", "power": 123900000, "rank": "R2", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "≡Öm JÜLİÂN≡", "power": 95500000, "rank": "R2", "furnace": "fc2", "alliance": "VAL", "state": "3126"}, {"name": "Jak", "power": 147300000, "rank": "R2", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "⊸FURIOUSUNÇL3⊸", "power": 89700000, "rank": "R2", "furnace": "fc2", "alliance": "VAL", "state": "3126"}, {"name": "Andybona", "power": 107800000, "rank": "R2", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "Effii", "power": 118400000, "rank": "R2", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "Ananas85vi", "power": 141100000, "rank": "R2", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "BadRay", "power": 153000000, "rank": "R2", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "Peanut Butter", "power": 126300000, "rank": "R2", "furnace": "fc2", "alliance": "VAL", "state": "3126"}, {"name": "PurpLe", "power": 86700000, "rank": "R2", "furnace": "fc1", "alliance": "VAL", "state": "3126"}, {"name": "Luwwies", "power": 28800000, "rank": "R2", "furnace": "f25", "alliance": "VAL", "state": "3126"}, {"name": "bjior_black", "power": 111300000, "rank": "R1", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "EHY", "power": 135200000, "rank": "R1", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "Davoru", "power": 110500000, "rank": "R1", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "GRAVESϟ", "power": 81000000, "rank": "R1", "furnace": "fc2", "alliance": "VAL", "state": "3126"}, {"name": "A R B A Z", "power": 130400000, "rank": "R1", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "네다또 ㅣ 땜끼 ㅣ 야", "power": 162700000, "rank": "R1", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "Umutchef", "power": 111300000, "rank": "R1", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "Sir Dalee", "power": 106400000, "rank": "R1", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "Dimaster", "power": 123500000, "rank": "R1", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "Bellatrix", "power": 134300000, "rank": "R1", "furnace": "fc3", "alliance": "VAL", "state": "3126"}, {"name": "Капрал 17", "power": 131700000, "rank": "R1", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "KronkyTronk", "power": 126300000, "rank": "R1", "furnace": "fc4", "alliance": "VAL", "state": "3126"}, {"name": "lil bear", "power": 63200000, "rank": "R1", "furnace": "f30", "alliance": "VAL", "state": "3126"}, {"name": "Don'ttradewithme", "power": 19600000, "rank": "R1", "furnace": "f26", "alliance": "VAL", "state": "3126"}, {"name": "Reem 20", "power": 2700000, "rank": "R1", "furnace": "f14", "alliance": "VAL", "state": "3126"}, {"name": "Boss Daddy Scaro", "power": 217800000, "rank": "R5", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "Van", "power": 328300000, "rank": "R4", "furnace": "fc5", "alliance": "KOS", "state": "3126"}, {"name": "BrittBrat", "power": 253400000, "rank": "R4", "furnace": "fc5", "alliance": "KOS", "state": "3126"}, {"name": "Beb not Ben", "power": 196000000, "rank": "R4", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "Leenie Beanie", "power": 242200000, "rank": "R4", "furnace": "fc5", "alliance": "KOS", "state": "3126"}, {"name": "Only Vans", "power": 148700000, "rank": "R4", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "Probably Not Beb", "power": 170400000, "rank": "R4", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "Buck101", "power": 157800000, "rank": "R3", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "Bigggbeard86", "power": 243600000, "rank": "R3", "furnace": "fc5", "alliance": "KOS", "state": "3126"}, {"name": "Athena", "power": 141100000, "rank": "R3", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "Dana", "power": 101700000, "rank": "R3", "furnace": "fc2", "alliance": "KOS", "state": "3126"}, {"name": "LORD LOBO", "power": 91600000, "rank": "R3", "furnace": "fc2", "alliance": "KOS", "state": "3126"}, {"name": "xDOOD00HEADx", "power": 222800000, "rank": "R3", "furnace": "fc5", "alliance": "KOS", "state": "3126"}, {"name": "PANAMEÑA", "power": 156200000, "rank": "R3", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "Vulcan", "power": 129500000, "rank": "R3", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "taperd", "power": 116100000, "rank": "R3", "furnace": "f30", "alliance": "KOS", "state": "3126"}, {"name": "Frannie", "power": 210600000, "rank": "R3", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "Beb not Kim", "power": 90000000, "rank": "R3", "furnace": "fc2", "alliance": "KOS", "state": "3126"}, {"name": "Christian_Mur", "power": 113900000, "rank": "R3", "furnace": "fc1", "alliance": "KOS", "state": "3126"}, {"name": "Dyuzen", "power": 178800000, "rank": "R3", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "°ϑoG金牛角ϑoG°", "power": 117100000, "rank": "R3", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "petitecheffe", "power": 162100000, "rank": "R3", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "JulioCesar", "power": 216300000, "rank": "R3", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "sass", "power": 188500000, "rank": "R3", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "⊹SHEZKO⊹", "power": 172000000, "rank": "R3", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "Panda", "power": 237300000, "rank": "R3", "furnace": "fc5", "alliance": "KOS", "state": "3126"}, {"name": "DoBang", "power": 194200000, "rank": "R3", "furnace": "fc5", "alliance": "KOS", "state": "3126"}, {"name": "Pepe juguetero", "power": 182900000, "rank": "R3", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "綁鐵師傅", "power": 111800000, "rank": "R3", "furnace": "fc2", "alliance": "KOS", "state": "3126"}, {"name": "GreatWhite Chief", "power": 300300000, "rank": "R3", "furnace": "fc5", "alliance": "KOS", "state": "3126"}, {"name": "秋後算賬", "power": 123800000, "rank": "R3", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "Camilo Cienfuego", "power": 161500000, "rank": "R3", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "Nastasja", "power": 245100000, "rank": "R3", "furnace": "fc5", "alliance": "KOS", "state": "3126"}, {"name": "vallis vinearia", "power": 227500000, "rank": "R3", "furnace": "fc5", "alliance": "KOS", "state": "3126"}, {"name": "Bingus", "power": 336400000, "rank": "R3", "furnace": "fc5", "alliance": "KOS", "state": "3126"}, {"name": "Niño", "power": 110600000, "rank": "R3", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "Gustavo", "power": 169300000, "rank": "R3", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "Mistress Spicy", "power": 147200000, "rank": "R3", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "Fury", "power": 123700000, "rank": "R3", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "皇家家族_RF", "power": 155400000, "rank": "R3", "furnace": "fc4", "alliance": "KOS", "state": "3126"}, {"name": "no name", "power": 166200000, "rank": "R2", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "Beth", "power": 56000000, "rank": "R2", "furnace": "f30", "alliance": "KOS", "state": "3126"}, {"name": "franfabi", "power": 83200000, "rank": "R2", "furnace": "f30", "alliance": "KOS", "state": "3126"}, {"name": "bajing loncat", "power": 106000000, "rank": "R2", "furnace": "f30", "alliance": "KOS", "state": "3126"}, {"name": "메티스", "power": 123900000, "rank": "R2", "furnace": "fc2", "alliance": "KOS", "state": "3126"}, {"name": "Desil", "power": 112200000, "rank": "R2", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "atd", "power": 66800000, "rank": "R2", "furnace": "f29", "alliance": "KOS", "state": "3126"}, {"name": "RevWaffles", "power": 44200000, "rank": "R2", "furnace": "f29", "alliance": "KOS", "state": "3126"}, {"name": "Akatsuki", "power": 162900000, "rank": "R2", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "Water", "power": 93300000, "rank": "R2", "furnace": "f30", "alliance": "KOS", "state": "3126"}, {"name": "Lí@", "power": 82300000, "rank": "R2", "furnace": "f30", "alliance": "KOS", "state": "3126"}, {"name": "minmin", "power": 99300000, "rank": "R2", "furnace": "f30", "alliance": "KOS", "state": "3126"}, {"name": "SİNAN ESKİŞEHİR", "power": 101700000, "rank": "R2", "furnace": "fc2", "alliance": "KOS", "state": "3126"}, {"name": "IndianaBones", "power": 60800000, "rank": "R2", "furnace": "f30", "alliance": "KOS", "state": "3126"}, {"name": "ShingShing", "power": 44700000, "rank": "R2", "furnace": "f29", "alliance": "KOS", "state": "3126"}, {"name": "pops3003", "power": 57400000, "rank": "R2", "furnace": "fc1", "alliance": "KOS", "state": "3126"}, {"name": "Oxanna", "power": 48100000, "rank": "R2", "furnace": "f30", "alliance": "KOS", "state": "3126"}, {"name": "Lizook_k", "power": 102100000, "rank": "R2", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "ALFAROOO", "power": 82500000, "rank": "R2", "furnace": "fc2", "alliance": "KOS", "state": "3126"}, {"name": "RavensWings", "power": 49200000, "rank": "R2", "furnace": "f28", "alliance": "KOS", "state": "3126"}, {"name": "hamid b", "power": 132100000, "rank": "R2", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "Domin", "power": 131000000, "rank": "R2", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "Phaethon Captain", "power": 65300000, "rank": "R2", "furnace": "f29", "alliance": "KOS", "state": "3126"}, {"name": "estrodos", "power": 94000000, "rank": "R2", "furnace": "f30", "alliance": "KOS", "state": "3126"}, {"name": "Morpheus", "power": 65800000, "rank": "R2", "furnace": "f30", "alliance": "KOS", "state": "3126"}, {"name": "fairy prince", "power": 45000000, "rank": "R2", "furnace": "f28", "alliance": "KOS", "state": "3126"}, {"name": "Gojira", "power": 83100000, "rank": "R2", "furnace": "f29", "alliance": "KOS", "state": "3126"}, {"name": "Giming", "power": 138100000, "rank": "R2", "furnace": "fc2", "alliance": "KOS", "state": "3126"}, {"name": "Horus", "power": 24300000, "rank": "R2", "furnace": "f25", "alliance": "KOS", "state": "3126"}, {"name": "Brunilda", "power": 14100000, "rank": "R2", "furnace": "f22", "alliance": "KOS", "state": "3126"}, {"name": "Panda Jr", "power": 80200000, "rank": "R2", "furnace": "fc1", "alliance": "KOS", "state": "3126"}, {"name": "brume", "power": 62000000, "rank": "R2", "furnace": "f29", "alliance": "KOS", "state": "3126"}, {"name": "Littlebeard86", "power": 42800000, "rank": "R2", "furnace": "f26", "alliance": "KOS", "state": "3126"}, {"name": "~YaSSeN", "power": 24000000, "rank": "R2", "furnace": "f26", "alliance": "KOS", "state": "3126"}, {"name": "SmollBebbyD", "power": 30900000, "rank": "R2", "furnace": "f26", "alliance": "KOS", "state": "3126"}, {"name": "Hikari", "power": 7300000, "rank": "R2", "furnace": "f22", "alliance": "KOS", "state": "3126"}, {"name": "BuckyGhost", "power": 71100000, "rank": "R1", "furnace": "fc1", "alliance": "KOS", "state": "3126"}, {"name": "BESHOO", "power": 111000000, "rank": "R1", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "ae3mn", "power": 45000000, "rank": "R1", "furnace": "f26", "alliance": "KOS", "state": "3126"}, {"name": "Michael D", "power": 72000000, "rank": "R1", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "Kira", "power": 25400000, "rank": "R1", "furnace": "f27", "alliance": "KOS", "state": "3126"}, {"name": "CherryFang", "power": 102000000, "rank": "R1", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "AEspinosa", "power": 27400000, "rank": "R1", "furnace": "f25", "alliance": "KOS", "state": "3126"}, {"name": "OCT", "power": 68300000, "rank": "R1", "furnace": "f30", "alliance": "KOS", "state": "3126"}, {"name": "Deano", "power": 56300000, "rank": "R1", "furnace": "fc1", "alliance": "KOS", "state": "3126"}, {"name": "_Hiccup", "power": 94100000, "rank": "R1", "furnace": "fc3", "alliance": "KOS", "state": "3126"}, {"name": "charismajy", "power": 43200000, "rank": "R1", "furnace": "f27", "alliance": "KOS", "state": "3126"}, {"name": "DES4FORTUN4DO", "power": 30900000, "rank": "R1", "furnace": "f27", "alliance": "KOS", "state": "3126"}, {"name": "Finser", "power": 26000000, "rank": "R1", "furnace": "f26", "alliance": "KOS", "state": "3126"}, {"name": "lady luka", "power": 27900000, "rank": "R1", "furnace": "f26", "alliance": "KOS", "state": "3126"}, {"name": "Cloudyfun", "power": 17000000, "rank": "R1", "furnace": "f24", "alliance": "KOS", "state": "3126"}, {"name": "Azazel", "power": 34300000, "rank": "R1", "furnace": "f26", "alliance": "KOS", "state": "3126"}, {"name": "NOR", "power": 200600000, "rank": "R5", "furnace": "fc5", "alliance": "NOR", "state": "3126"}, {"name": "Majosmood", "power": 137600000, "rank": "R4", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "Solan", "power": 196100000, "rank": "R4", "furnace": "fc5", "alliance": "NOR", "state": "3126"}, {"name": "Edvard", "power": 256400000, "rank": "R4", "furnace": "fc5", "alliance": "NOR", "state": "3126"}, {"name": "Ludvig", "power": 164200000, "rank": "R4", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "Crellsin", "power": 126200000, "rank": "R4", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "Soline2", "power": 76200000, "rank": "R4", "furnace": "fc2", "alliance": "NOR", "state": "3126"}, {"name": "Majo", "power": 11000000, "rank": "R4", "furnace": "f24", "alliance": "NOR", "state": "3126"}, {"name": "mini_Solan", "power": 2800000, "rank": "R4", "furnace": "f15", "alliance": "NOR", "state": "3126"}, {"name": "Chopper", "power": 211500000, "rank": "R3", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "Maru", "power": 178800000, "rank": "R3", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "Sicis", "power": 212700000, "rank": "R3", "furnace": "fc5", "alliance": "NOR", "state": "3126"}, {"name": "hallo", "power": 180500000, "rank": "R3", "furnace": "fc5", "alliance": "NOR", "state": "3126"}, {"name": "Starwolf", "power": 169000000, "rank": "R3", "furnace": "fc5", "alliance": "NOR", "state": "3126"}, {"name": "Aassem", "power": 179500000, "rank": "R3", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "matika", "power": 146200000, "rank": "R3", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "Horses and night", "power": 132200000, "rank": "R3", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "Nightfury", "power": 86100000, "rank": "R3", "furnace": "fc1", "alliance": "NOR", "state": "3126"}, {"name": "透明水瓶", "power": 144100000, "rank": "R3", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "Dracarys", "power": 151400000, "rank": "R3", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "Marshmallow", "power": 140100000, "rank": "R3", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "#3134Rae", "power": 44400000, "rank": "R3", "furnace": "f29", "alliance": "NOR", "state": "3126"}, {"name": "n1n05", "power": 146800000, "rank": "R3", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "하쿠나마타타", "power": 152400000, "rank": "R3", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "dark light", "power": 132900000, "rank": "R3", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "TheOneAboveAll10", "power": 127400000, "rank": "R3", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "4MayheM4", "power": 93400000, "rank": "R3", "furnace": "fc1", "alliance": "NOR", "state": "3126"}, {"name": "Zeus_", "power": 149900000, "rank": "R3", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "bibo 88", "power": 166900000, "rank": "R3", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "Sander", "power": 136300000, "rank": "R3", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "Vane", "power": 132800000, "rank": "R3", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "Starfire", "power": 188500000, "rank": "R3", "furnace": "fc5", "alliance": "NOR", "state": "3126"}, {"name": "鋼鐵之心", "power": 134100000, "rank": "R2", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "DfranX", "power": 119400000, "rank": "R2", "furnace": "f30", "alliance": "NOR", "state": "3126"}, {"name": "鋼鐵星曜", "power": 124500000, "rank": "R2", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "鋼鐵雨琦YUQI", "power": 117200000, "rank": "R2", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "Scooter300", "power": 52000000, "rank": "R2", "furnace": "fc1", "alliance": "NOR", "state": "3126"}, {"name": "EmilMason33", "power": 155200000, "rank": "R2", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "shams", "power": 104100000, "rank": "R2", "furnace": "fc2", "alliance": "NOR", "state": "3126"}, {"name": "ArchAngelQueen", "power": 178100000, "rank": "R2", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "apam", "power": 77900000, "rank": "R2", "furnace": "fc2", "alliance": "NOR", "state": "3126"}, {"name": "鋼鐵意志", "power": 114400000, "rank": "R2", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "鋼鐵秩序", "power": 109600000, "rank": "R2", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "鋼鐵希恩", "power": 109200000, "rank": "R2", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "QueenB", "power": 172600000, "rank": "R2", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "鋼鐵星辰", "power": 105500000, "rank": "R2", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "鋼鐵北極熊", "power": 103000000, "rank": "R2", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "Lille My", "power": 118800000, "rank": "R2", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "鋼鐵希亞", "power": 98600000, "rank": "R2", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "鋼鐵冰曜ICE", "power": 83900000, "rank": "R2", "furnace": "fc2", "alliance": "NOR", "state": "3126"}, {"name": "Willing Jr", "power": 79000000, "rank": "R2", "furnace": "fc1", "alliance": "NOR", "state": "3126"}, {"name": "Bulbulyator", "power": 61800000, "rank": "R2", "furnace": "f29", "alliance": "NOR", "state": "3126"}, {"name": "Foxi", "power": 88300000, "rank": "R2", "furnace": "fc1", "alliance": "NOR", "state": "3126"}, {"name": "Mater Draconum", "power": 91400000, "rank": "R2", "furnace": "fc1", "alliance": "NOR", "state": "3126"}, {"name": "olixx", "power": 67000000, "rank": "R2", "furnace": "f30", "alliance": "NOR", "state": "3126"}, {"name": "鋼鐵總裁", "power": 134200000, "rank": "R2", "furnace": "fc3", "alliance": "NOR", "state": "3126"}, {"name": "Lady Grey", "power": 170900000, "rank": "R2", "furnace": "fc4", "alliance": "NOR", "state": "3126"}, {"name": "Makiz", "power": 32100000, "rank": "R2", "furnace": "f26", "alliance": "NOR", "state": "3126"}, {"name": "liu99", "power": 4700000, "rank": "R2", "furnace": "f17", "alliance": "NOR", "state": "3126"}, {"name": "VikingQueen", "power": 2100000, "rank": "R2", "furnace": "f14", "alliance": "NOR", "state": "3126"}, {"name": "Reodor", "power": 349842, "rank": "R2", "furnace": "f10", "alliance": "NOR", "state": "3126"}, {"name": "Coki Lai", "power": 938525, "rank": "R1", "furnace": "f12", "alliance": "NOR", "state": "3126"}, {"name": "Bella Nova", "power": 239400000, "rank": "R5", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "Demati", "power": 255600000, "rank": "R4", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "RayzedByWolves", "power": 225000000, "rank": "R4", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "Shana", "power": 224000000, "rank": "R4", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "MèreBear", "power": 386600000, "rank": "R4", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "Fin Go Vroooooom", "power": 273000000, "rank": "R4", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "Snow Raven", "power": 262900000, "rank": "R4", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "Bloom", "power": 190500000, "rank": "R4", "furnace": "fc4", "alliance": "DOM", "state": "3126"}, {"name": "farManco", "power": 1200000, "rank": "R4", "furnace": "f12", "alliance": "DOM", "state": "3126"}, {"name": "Sandra", "power": 170200000, "rank": "R3", "furnace": "fc4", "alliance": "DOM", "state": "3126"}, {"name": "Athena Gold", "power": 182800000, "rank": "R3", "furnace": "fc4", "alliance": "DOM", "state": "3126"}, {"name": "Si Jack", "power": 233100000, "rank": "R3", "furnace": "fc4", "alliance": "DOM", "state": "3126"}, {"name": "DiscoDill", "power": 180000000, "rank": "R3", "furnace": "fc4", "alliance": "DOM", "state": "3126"}, {"name": "My city", "power": 243200000, "rank": "R3", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "Kalbi", "power": 185700000, "rank": "R3", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "LORDI12399", "power": 196800000, "rank": "R3", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "SADBOY", "power": 137700000, "rank": "R3", "furnace": "fc4", "alliance": "DOM", "state": "3126"}, {"name": "Topjang", "power": 249900000, "rank": "R3", "furnace": "fc3", "alliance": "DOM", "state": "3126"}, {"name": "SuperNova", "power": 161600000, "rank": "R3", "furnace": "fc3", "alliance": "DOM", "state": "3126"}, {"name": "AQUAMAN", "power": 89800000, "rank": "R3", "furnace": "fc3", "alliance": "DOM", "state": "3126"}, {"name": "Waflesito21", "power": 153300000, "rank": "R3", "furnace": "fc4", "alliance": "DOM", "state": "3126"}, {"name": "La Brava", "power": 153300000, "rank": "R3", "furnace": "fc3", "alliance": "DOM", "state": "3126"}, {"name": "Little Soda Pop", "power": 140600000, "rank": "R3", "furnace": "fc3", "alliance": "DOM", "state": "3126"}, {"name": "W N", "power": 186500000, "rank": "R3", "furnace": "fc4", "alliance": "DOM", "state": "3126"}, {"name": "Hanzo", "power": 271400000, "rank": "R3", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "KING FEBRIAN", "power": 172400000, "rank": "R3", "furnace": "fc4", "alliance": "DOM", "state": "3126"}, {"name": "SANDcreeper", "power": 195500000, "rank": "R3", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "YangChaoYue杨超越大姐", "power": 183400000, "rank": "R3", "furnace": "fc5", "alliance": "DOM", "state": "3126"}, {"name": "Flyer", "power": 218600000, "rank": "R3", "furnace": "fc4", "alliance": "DOM", "state": "3126"}, {"name": "Flank", "power": 213000000, "rank": "R3", "furnace": "fc4", "alliance": "DOM", "state": "3126"}, {"name": "V D'spy", "power": 95200000, "rank": "R3", "furnace": "fc3", "alliance": "DOM", "state": "3126"}, {"name": "ΛΣΤΉΥЯ", "power": 136600000, "rank": "R2", "furnace": "fc3", "alliance": "DOM", "state": "3126"}, {"name": "Adrian", "power": 96000000, "rank": "R2", "furnace": "fc3", "alliance": "DOM", "state": "3126"}, {"name": "jjnight's", "power": 113700000, "rank": "R2", "furnace": "fc2", "alliance": "DOM", "state": "3126"}, {"name": "McMuffin", "power": 143700000, "rank": "R2", "furnace": "fc3", "alliance": "DOM", "state": "3126"}, {"name": "Within the skies", "power": 137800000, "rank": "R2", "furnace": "fc3", "alliance": "DOM", "state": "3126"}, {"name": "Dr DMS", "power": 152100000, "rank": "R2", "furnace": "fc2", "alliance": "DOM", "state": "3126"}, {"name": "Trapper John", "power": 130700000, "rank": "R2", "furnace": "fc3", "alliance": "DOM", "state": "3126"}, {"name": "Farmishy Farm", "power": 69900000, "rank": "R2", "furnace": "f30", "alliance": "DOM", "state": "3126"}, {"name": "EasternPoseidon", "power": 73400000, "rank": "R2", "furnace": "f30", "alliance": "DOM", "state": "3126"}, {"name": "Clusters", "power": 115900000, "rank": "R2", "furnace": "fc1", "alliance": "DOM", "state": "3126"}, {"name": "Captain jack", "power": 948171, "rank": "R2", "furnace": "f13", "alliance": "DOM", "state": "3126"}, {"name": "杨超越姐就是女王yyds", "power": 215562, "rank": "R2", "furnace": "f9", "alliance": "DOM", "state": "3126"}, {"name": "Little flyer", "power": 1800000, "rank": "R2", "furnace": "f14", "alliance": "DOM", "state": "3126"}, {"name": "Verso", "power": 1200000, "rank": "R2", "furnace": "f11", "alliance": "DOM", "state": "3126"}, {"name": "Snowy Daisy", "power": 1000000, "rank": "R2", "furnace": "f13", "alliance": "DOM", "state": "3126"}, {"name": "Mini Muffin", "power": 400328, "rank": "R2", "furnace": "f9", "alliance": "DOM", "state": "3126"}, {"name": "LadyGaladriel", "power": 33400000, "rank": "R1", "furnace": "f28", "alliance": "DOM", "state": "3126"}, {"name": "Sandy ani", "power": 41200000, "rank": "R1", "furnace": "fc2", "alliance": "DOM", "state": "3126"}, {"name": "MAGO", "power": 54100000, "rank": "R1", "furnace": "f30", "alliance": "DOM", "state": "3126"}, {"name": "SNOWMAN", "power": 953617, "rank": "R1", "furnace": "f15", "alliance": "DOM", "state": "3126"}, {"name": "MEGATONSPARTA", "power": 69250, "rank": "R1", "furnace": "f7", "alliance": "DOM", "state": "3126"}, {"name": "채요롱 yorong ꨄ", "power": 328900000, "rank": "R5", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "A C E GOD", "power": 259600000, "rank": "R4", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "다정한파도 Alice", "power": 326700000, "rank": "R4", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "다중GOD", "power": 188800000, "rank": "R4", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "넥스트Next", "power": 478900000, "rank": "R4", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "LØRÐ⚔§PΔCΣ", "power": 378600000, "rank": "R4", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "《미르》", "power": 354500000, "rank": "R4", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "베리_vv", "power": 275400000, "rank": "R4", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "Pérola", "power": 210100000, "rank": "R4", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "권여름 summer ꨄ", "power": 433300000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "골 든", "power": 467700000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "킹사마", "power": 406300000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "올리브", "power": 205900000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "유지아ღJIA", "power": 275200000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "쭈니아ღJuno", "power": 276600000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "놀자호두", "power": 199100000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "나는팹시coke", "power": 262000000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "또비파파", "power": 268200000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "BIBI1220", "power": 152900000, "rank": "R3", "furnace": "fc3", "alliance": "XYZ", "state": "3174"}, {"name": "소올솔GOD", "power": 207900000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "별사탕", "power": 275800000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "긍디팡팡", "power": 236100000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "금송이", "power": 189700000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "ÍIIIIIIIবIIIIIIII", "power": 438200000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "귀여운금복이", "power": 241100000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "집도리 dori ꨄ", "power": 270900000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "아리랑GOD", "power": 114100000, "rank": "R3", "furnace": "fc3", "alliance": "XYZ", "state": "3174"}, {"name": "R N GOD", "power": 216600000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "JeJu삼다수", "power": 181800000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "AbbyGOD", "power": 214300000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "MAESTRO", "power": 204300000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "QC31GOD", "power": 140000000, "rank": "R3", "furnace": "fc2", "alliance": "XYZ", "state": "3174"}, {"name": "lunebyeol03", "power": 125300000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "핵개발은알츠하이머", "power": 208900000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "랑", "power": 279300000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "Perona", "power": 234100000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "짱구_SHIN", "power": 247100000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "신조 shinjo ꨄ", "power": 248900000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "Olympiacos", "power": 174700000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "올루 olu ꨄ", "power": 266800000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "네네 nene ꨄ", "power": 232500000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "레인보우RAINBOW", "power": 201500000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "SaTael", "power": 200400000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "Rrrrr2", "power": 182900000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "Haseeb", "power": 215700000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "데이빗 david ꨄ", "power": 243200000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "한글이름 GOD", "power": 109200000, "rank": "R3", "furnace": "fc1", "alliance": "XYZ", "state": "3174"}, {"name": "곽철용KOR", "power": 143900000, "rank": "R3", "furnace": "fc3", "alliance": "XYZ", "state": "3174"}, {"name": "AsTA_44", "power": 184500000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "강알리", "power": 185100000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "cho", "power": 172000000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "Lord 세스코", "power": 222700000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "GHENWA", "power": 178700000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "Valentina", "power": 254400000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "hamzh11", "power": 157400000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "JohnSnowStark84", "power": 136400000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "Liora", "power": 278900000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "퐁당퐁당", "power": 177300000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "Cele_Moon 문", "power": 219800000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "Rui53", "power": 142800000, "rank": "R3", "furnace": "fc3", "alliance": "XYZ", "state": "3174"}, {"name": "Devas", "power": 187200000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "大西瓜葛格", "power": 220900000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "_Max_", "power": 160500000, "rank": "R3", "furnace": "fc3", "alliance": "XYZ", "state": "3174"}, {"name": "하하히히호호", "power": 163900000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "m1carbin", "power": 174300000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "누구냐 넌", "power": 216700000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "VonClauswitz", "power": 199800000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "jhon5", "power": 191100000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "Kool Kid", "power": 200500000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "Nesska", "power": 179400000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "BODA夊 cat", "power": 217200000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "막나가는김 씨", "power": 187200000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "이집트 VENOM ꨄ", "power": 261400000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "Dani", "power": 223800000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "beebees", "power": 209800000, "rank": "R3", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "海靈GOD", "power": 140000000, "rank": "R3", "furnace": "fc3", "alliance": "XYZ", "state": "3174"}, {"name": "NyongGOD", "power": 176200000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "Doit GOD", "power": 153000000, "rank": "R3", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "나물GOD", "power": 100500000, "rank": "R3", "furnace": "fc3", "alliance": "XYZ", "state": "3174"}, {"name": "MrChan", "power": 71400000, "rank": "R3", "furnace": "fc1", "alliance": "XYZ", "state": "3174"}, {"name": "바로핑", "power": 205800000, "rank": "R2", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "요롱이|yorong", "power": 155300000, "rank": "R2", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "Jnum", "power": 137300000, "rank": "R2", "furnace": "fc3", "alliance": "XYZ", "state": "3174"}, {"name": "Leo247", "power": 92900000, "rank": "R2", "furnace": "fc2", "alliance": "XYZ", "state": "3174"}, {"name": "Revenge", "power": 252400000, "rank": "R2", "furnace": "fc5", "alliance": "XYZ", "state": "3174"}, {"name": "권여름", "power": 133900000, "rank": "R2", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "루루ᴗ³ᴗ", "power": 134700000, "rank": "R2", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "아니다 Shinjo", "power": 100500000, "rank": "R2", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "꾀도리", "power": 42100000, "rank": "R2", "furnace": "f28", "alliance": "XYZ", "state": "3174"}, {"name": "BabyBerry", "power": 89800000, "rank": "R2", "furnace": "fc2", "alliance": "XYZ", "state": "3174"}, {"name": "바닐라라떼", "power": 114500000, "rank": "R2", "furnace": "fc3", "alliance": "XYZ", "state": "3174"}, {"name": "이것마저도요롱이yorong", "power": 512341, "rank": "R2", "furnace": "f10", "alliance": "XYZ", "state": "3174"}, {"name": "naadedd", "power": 149100000, "rank": "R1", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "shaed", "power": 115100000, "rank": "R1", "furnace": "fc3", "alliance": "XYZ", "state": "3174"}, {"name": "Zizou5", "power": 126000000, "rank": "R1", "furnace": "fc4", "alliance": "XYZ", "state": "3174"}, {"name": "Billy&Jenny&Mimi", "power": 569500000, "rank": "R5", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "General Aperol", "power": 282100000, "rank": "R4", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "xzxjakexzx", "power": 439500000, "rank": "R4", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Qbeedoo", "power": 277100000, "rank": "R4", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Lovelychar", "power": 361500000, "rank": "R4", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Puppy Mimi", "power": 52400000, "rank": "R4", "furnace": "f28", "alliance": "AAG", "state": "3174"}, {"name": "D E A D", "power": 337500000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Gregasil", "power": 216000000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Xander#", "power": 235200000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Anita", "power": 212600000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "F U X", "power": 245200000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Sıcҧҧҧҧ", "power": 204000000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Marija", "power": 193900000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Jollyyyyycoon", "power": 212300000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "SARAH1508", "power": 268000000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "MadMax", "power": 232900000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "NEXONE", "power": 237500000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Defender", "power": 274000000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Black Defender", "power": 146600000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "초코크림빵", "power": 257700000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "고릴라", "power": 235000000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "YBDC", "power": 151800000, "rank": "R3", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Nerfado", "power": 211900000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Mims", "power": 247800000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Disturbed 1", "power": 204200000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Zajec", "power": 225000000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Kaz Brecker", "power": 154100000, "rank": "R3", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Lord Emi", "power": 208400000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "TaquitoAlPastor", "power": 176700000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Shippo", "power": 113200000, "rank": "R3", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Eyeshield", "power": 142500000, "rank": "R3", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Máximo Meridio", "power": 185300000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "DarkMagician", "power": 173800000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Miragem", "power": 169200000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Cloud Strife", "power": 176500000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "v hunter v", "power": 156900000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Sonu1", "power": 102200000, "rank": "R3", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "jointhedarkside", "power": 161900000, "rank": "R3", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Jaskier", "power": 266600000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Voitech123", "power": 181600000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Doriras", "power": 140400000, "rank": "R3", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Lagavulin", "power": 217500000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Arie", "power": 146300000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Goldwasser", "power": 242800000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Skier", "power": 235000000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Полина", "power": 197500000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "RVDEBOI", "power": 147900000, "rank": "R3", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Roarrrrrrrrrrrrr", "power": 238300000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "CHEVAL", "power": 189700000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Luna_Em", "power": 170100000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "BlackBunny", "power": 147100000, "rank": "R3", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "追泰百就是要當事業粉", "power": 220700000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Echo", "power": 164100000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "cCc", "power": 228400000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "Holding_itD0wn", "power": 146900000, "rank": "R3", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Mrs zkd", "power": 198500000, "rank": "R3", "furnace": "fc5", "alliance": "AAG", "state": "3174"}, {"name": "zkd", "power": 159800000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "SpringDuchess", "power": 182900000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Lazy Bunny", "power": 197100000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "N A I A", "power": 188700000, "rank": "R3", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Onyxus", "power": 193700000, "rank": "R2", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Tiny Dino", "power": 103900000, "rank": "R2", "furnace": "fc2", "alliance": "AAG", "state": "3174"}, {"name": "tedzin", "power": 24300000, "rank": "R2", "furnace": "f25", "alliance": "AAG", "state": "3174"}, {"name": "Lord Nic", "power": 89100000, "rank": "R2", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Crixus", "power": 78300000, "rank": "R2", "furnace": "f30", "alliance": "AAG", "state": "3174"}, {"name": "Waleed", "power": 71200000, "rank": "R2", "furnace": "fc1", "alliance": "AAG", "state": "3174"}, {"name": "Martucha", "power": 61400000, "rank": "R2", "furnace": "f29", "alliance": "AAG", "state": "3174"}, {"name": "вилена", "power": 107300000, "rank": "R2", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "PabloMonter 76", "power": 120000000, "rank": "R2", "furnace": "fc2", "alliance": "AAG", "state": "3174"}, {"name": "Galeel", "power": 103900000, "rank": "R2", "furnace": "fc1", "alliance": "AAG", "state": "3174"}, {"name": "Tubsters", "power": 116900000, "rank": "R2", "furnace": "fc2", "alliance": "AAG", "state": "3174"}, {"name": "ONUR 73", "power": 122200000, "rank": "R2", "furnace": "fc2", "alliance": "AAG", "state": "3174"}, {"name": "Emmanuelle", "power": 123700000, "rank": "R2", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Hitti", "power": 104800000, "rank": "R2", "furnace": "fc2", "alliance": "AAG", "state": "3174"}, {"name": "Airocube", "power": 108500000, "rank": "R2", "furnace": "fc1", "alliance": "AAG", "state": "3174"}, {"name": "Acexuno", "power": 173900000, "rank": "R2", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Kennedie", "power": 127500000, "rank": "R2", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "egg555", "power": 133100000, "rank": "R2", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "SOLDIER NEO", "power": 118400000, "rank": "R2", "furnace": "fc2", "alliance": "AAG", "state": "3174"}, {"name": "Apex450", "power": 65800000, "rank": "R2", "furnace": "f30", "alliance": "AAG", "state": "3174"}, {"name": "Abikutti", "power": 137800000, "rank": "R2", "furnace": "fc2", "alliance": "AAG", "state": "3174"}, {"name": "sn_91", "power": 59600000, "rank": "R2", "furnace": "f30", "alliance": "AAG", "state": "3174"}, {"name": "Liz567", "power": 156800000, "rank": "R2", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Lehlohonolo", "power": 46600000, "rank": "R2", "furnace": "fc1", "alliance": "AAG", "state": "3174"}, {"name": "Hsin 733", "power": 130500000, "rank": "R2", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Duke of Manila", "power": 90700000, "rank": "R2", "furnace": "fc1", "alliance": "AAG", "state": "3174"}, {"name": "Seanathan297", "power": 110800000, "rank": "R2", "furnace": "fc2", "alliance": "AAG", "state": "3174"}, {"name": "dr_22", "power": 35200000, "rank": "R2", "furnace": "f27", "alliance": "AAG", "state": "3174"}, {"name": "Easybell", "power": 106100000, "rank": "R2", "furnace": "fc2", "alliance": "AAG", "state": "3174"}, {"name": "Tarzan", "power": 168700000, "rank": "R2", "furnace": "fc4", "alliance": "AAG", "state": "3174"}, {"name": "Szeregowy", "power": 89800000, "rank": "R2", "furnace": "fc1", "alliance": "AAG", "state": "3174"}, {"name": "Fannin45", "power": 15900000, "rank": "R2", "furnace": "f24", "alliance": "AAG", "state": "3174"}, {"name": "오소리", "power": 83500000, "rank": "R2", "furnace": "fc1", "alliance": "AAG", "state": "3174"}, {"name": "Mini Flake", "power": 556159, "rank": "R2", "furnace": "f12", "alliance": "AAG", "state": "3174"}, {"name": "BaBa BoSS", "power": 152300000, "rank": "R1", "furnace": "fc3", "alliance": "AAG", "state": "3174"}, {"name": "Sassy", "power": 261800000, "rank": "R5", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Fangs of Maple", "power": 277700000, "rank": "R4", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Raggylug", "power": 253200000, "rank": "R4", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Kit_Kat", "power": 252600000, "rank": "R4", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Interstellar", "power": 250100000, "rank": "R4", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "SɸFIA", "power": 177100000, "rank": "R4", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Naka", "power": 145600000, "rank": "R4", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "WeLoveCandy ツ", "power": 99100000, "rank": "R4", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "Mini Raggylug", "power": 78400000, "rank": "R4", "furnace": "f30", "alliance": "ANL", "state": "3174"}, {"name": "Core", "power": 247200000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "シ┽MEOWRYFFIC┽シ", "power": 141600000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "장병장 ATM sergeant", "power": 253300000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Командир÷Малик", "power": 92300000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "Lady Flo", "power": 249500000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "mimin", "power": 161900000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "joemama", "power": 167300000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Dobbinater", "power": 136100000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Lord of North", "power": 124200000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Kaptain Kurt", "power": 172200000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Chichi", "power": 118500000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "#3165Legend", "power": 137100000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "Kranky", "power": 184600000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "8SMITTY8", "power": 144300000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "xMAUIx", "power": 157800000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "Crazy", "power": 124800000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "Middletonia", "power": 147300000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Migu3l", "power": 178800000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Team Biscuit", "power": 309800000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Reddyvetty", "power": 174400000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Den", "power": 138900000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "Guru_Master", "power": 257800000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "ESPARTACO", "power": 173600000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "LE RAT CANAM", "power": 249200000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Chytras", "power": 304700000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "VICTØR SNØW", "power": 191300000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Lïna", "power": 206100000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Hirua", "power": 194300000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Manabeille", "power": 146400000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "oday", "power": 219000000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "PsyPat", "power": 200300000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "LMX", "power": 145700000, "rank": "R3", "furnace": "fc1", "alliance": "ANL", "state": "3174"}, {"name": "SANCAK", "power": 138700000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Arwres", "power": 148400000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Coobra", "power": 201100000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Mila", "power": 140000000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "ılvү", "power": 224900000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "YUSİf", "power": 202400000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Parry Hotter", "power": 201000000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Yamakasi", "power": 165600000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Kaplan", "power": 160800000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Asia", "power": 124300000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Ozzy", "power": 185100000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Lulu_ghz", "power": 143800000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "ElSolDeMexico", "power": 247100000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "Little Firefly", "power": 106400000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "Setsuna", "power": 132100000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "LilAnfe", "power": 102700000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "StarMan", "power": 128200000, "rank": "R3", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Moon_Boy", "power": 193300000, "rank": "R3", "furnace": "fc5", "alliance": "ANL", "state": "3174"}, {"name": "MoonRising", "power": 137500000, "rank": "R3", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "Loonytoons", "power": 54700000, "rank": "R3", "furnace": "f30", "alliance": "ANL", "state": "3174"}, {"name": "Fangs of Willow", "power": 89500000, "rank": "R3", "furnace": "fc2", "alliance": "ANL", "state": "3174"}, {"name": "Maz", "power": 21500000, "rank": "R3", "furnace": "f27", "alliance": "ANL", "state": "3174"}, {"name": "Ozzy from Temu", "power": 52600000, "rank": "R3", "furnace": "f29", "alliance": "ANL", "state": "3174"}, {"name": "i La G", "power": 59300000, "rank": "R3", "furnace": "f30", "alliance": "ANL", "state": "3174"}, {"name": "lil frame", "power": 90600000, "rank": "R3", "furnace": "f30", "alliance": "ANL", "state": "3174"}, {"name": "Morghul", "power": 44300000, "rank": "R3", "furnace": "f29", "alliance": "ANL", "state": "3174"}, {"name": "Boston 2", "power": 32700000, "rank": "R3", "furnace": "f28", "alliance": "ANL", "state": "3174"}, {"name": "WeHaveCandy ツ", "power": 5200000, "rank": "R3", "furnace": "f20", "alliance": "ANL", "state": "3174"}, {"name": "Team Petit Four", "power": 101400000, "rank": "R2", "furnace": "fc2", "alliance": "ANL", "state": "3174"}, {"name": "Middletonia #2", "power": 33000000, "rank": "R2", "furnace": "f25", "alliance": "ANL", "state": "3174"}, {"name": "vlado", "power": 159100000, "rank": "R2", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "jojo le rigolo", "power": 152300000, "rank": "R2", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Lord Matt", "power": 106900000, "rank": "R2", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "Suro", "power": 79200000, "rank": "R2", "furnace": "fc1", "alliance": "ANL", "state": "3174"}, {"name": "sacrisoiri", "power": 120700000, "rank": "R2", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "Fatemeh333", "power": 107300000, "rank": "R2", "furnace": "fc2", "alliance": "ANL", "state": "3174"}, {"name": "Stefon1702", "power": 98300000, "rank": "R2", "furnace": "fc2", "alliance": "ANL", "state": "3174"}, {"name": "Diony", "power": 109300000, "rank": "R2", "furnace": "f30", "alliance": "ANL", "state": "3174"}, {"name": "KingTobias", "power": 37000000, "rank": "R2", "furnace": "f27", "alliance": "ANL", "state": "3174"}, {"name": "Ziad", "power": 62900000, "rank": "R2", "furnace": "fc1", "alliance": "ANL", "state": "3174"}, {"name": "little Mrs Snow", "power": 1700000, "rank": "R2", "furnace": "f16", "alliance": "ANL", "state": "3174"}, {"name": "DaisyMiniMart", "power": 32400000, "rank": "R2", "furnace": "f28", "alliance": "ANL", "state": "3174"}, {"name": "lord 007", "power": 11900000, "rank": "R2", "furnace": "f23", "alliance": "ANL", "state": "3174"}, {"name": "ismael 24", "power": 46200000, "rank": "R2", "furnace": "f27", "alliance": "ANL", "state": "3174"}, {"name": "Atheríon", "power": 44100000, "rank": "R2", "furnace": "f27", "alliance": "ANL", "state": "3174"}, {"name": "Catania", "power": 8900000, "rank": "R2", "furnace": "f24", "alliance": "ANL", "state": "3174"}, {"name": "lil Crazy", "power": 8100000, "rank": "R2", "furnace": "f20", "alliance": "ANL", "state": "3174"}, {"name": "MiniRAT", "power": 8700000, "rank": "R2", "furnace": "f22", "alliance": "ANL", "state": "3174"}, {"name": "mini joemama", "power": 6900000, "rank": "R2", "furnace": "f19", "alliance": "ANL", "state": "3174"}, {"name": "El Barto", "power": 155000000, "rank": "R1", "furnace": "fc4", "alliance": "ANL", "state": "3174"}, {"name": "Cranberry", "power": 68100000, "rank": "R1", "furnace": "fc2", "alliance": "ANL", "state": "3174"}, {"name": "Dadan", "power": 5800000, "rank": "R1", "furnace": "f22", "alliance": "ANL", "state": "3174"}, {"name": "Mrs Dreams X2", "power": 105800000, "rank": "R1", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "Bella beauty", "power": 127800000, "rank": "R1", "furnace": "fc3", "alliance": "ANL", "state": "3174"}, {"name": "MiniDavyd", "power": 86200000, "rank": "R1", "furnace": "fc1", "alliance": "ANL", "state": "3174"}, {"name": "Popcorn", "power": 11400000, "rank": "R1", "furnace": "f24", "alliance": "ANL", "state": "3174"}, {"name": "RedRidingHood 2", "power": 9000000, "rank": "R1", "furnace": "f20", "alliance": "ANL", "state": "3174"}, {"name": "king Mayelo Mtz2", "power": 29300000, "rank": "R1", "furnace": "f26", "alliance": "ANL", "state": "3174"}, {"name": "mini El Barto", "power": 20500000, "rank": "R1", "furnace": "f25", "alliance": "ANL", "state": "3174"}, {"name": "LettuceLady", "power": 98500000, "rank": "R5", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "Jefff", "power": 101000000, "rank": "R4", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "LettuceMan", "power": 82500000, "rank": "R4", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "Nika 2025", "power": 141000000, "rank": "R4", "furnace": "fc4", "alliance": "LTU", "state": "3174"}, {"name": "Lettuce Monkey", "power": 151500000, "rank": "R4", "furnace": "fc4", "alliance": "LTU", "state": "3174"}, {"name": "Soldado Lechuga", "power": 110000000, "rank": "R4", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "Calcifer", "power": 119700000, "rank": "R4", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "ヨル Yor", "power": 236400000, "rank": "R3", "furnace": "fc5", "alliance": "LTU", "state": "3174"}, {"name": "Little Sky", "power": 99600000, "rank": "R3", "furnace": "f30", "alliance": "LTU", "state": "3174"}, {"name": "UsLaNmaZ", "power": 122800000, "rank": "R3", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "Bela", "power": 104700000, "rank": "R3", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "MaSTeR", "power": 102100000, "rank": "R3", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "LordFardQwad", "power": 111400000, "rank": "R3", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "Poopington", "power": 152100000, "rank": "R3", "furnace": "fc4", "alliance": "LTU", "state": "3174"}, {"name": "Lord Brian", "power": 116600000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "logos 1993", "power": 121300000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "Caesar Salad", "power": 103100000, "rank": "R3", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "Slim800", "power": 126600000, "rank": "R3", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "Maciel", "power": 71800000, "rank": "R3", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "pAoLo", "power": 103600000, "rank": "R3", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "Martin", "power": 56300000, "rank": "R3", "furnace": "fc1", "alliance": "LTU", "state": "3174"}, {"name": "riley", "power": 75000000, "rank": "R3", "furnace": "fc1", "alliance": "LTU", "state": "3174"}, {"name": "Safira", "power": 43000000, "rank": "R3", "furnace": "f28", "alliance": "LTU", "state": "3174"}, {"name": "Usagi", "power": 146800000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "Alayli", "power": 176200000, "rank": "R3", "furnace": "fc4", "alliance": "LTU", "state": "3174"}, {"name": "RascalRodney", "power": 65400000, "rank": "R3", "furnace": "f30", "alliance": "LTU", "state": "3174"}, {"name": "One", "power": 142700000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "Klayton", "power": 67300000, "rank": "R3", "furnace": "f30", "alliance": "LTU", "state": "3174"}, {"name": "OY rá", "power": 109500000, "rank": "R3", "furnace": "fc1", "alliance": "LTU", "state": "3174"}, {"name": "Brushturn", "power": 46300000, "rank": "R3", "furnace": "f28", "alliance": "LTU", "state": "3174"}, {"name": "vidar", "power": 120000000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "Mohamed34", "power": 34500000, "rank": "R3", "furnace": "f29", "alliance": "LTU", "state": "3174"}, {"name": "Forget_me_noT", "power": 83700000, "rank": "R3", "furnace": "f30", "alliance": "LTU", "state": "3174"}, {"name": "lord517853957", "power": 47200000, "rank": "R3", "furnace": "f28", "alliance": "LTU", "state": "3174"}, {"name": "Star", "power": 34400000, "rank": "R3", "furnace": "f26", "alliance": "LTU", "state": "3174"}, {"name": "Lady M", "power": 74100000, "rank": "R3", "furnace": "f30", "alliance": "LTU", "state": "3174"}, {"name": "mous", "power": 85100000, "rank": "R3", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "THALY0", "power": 112100000, "rank": "R3", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "الرائد", "power": 45800000, "rank": "R3", "furnace": "f27", "alliance": "LTU", "state": "3174"}, {"name": "Dawiwo0606", "power": 124700000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "QQpapa", "power": 117300000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "RoGuE", "power": 61600000, "rank": "R3", "furnace": "f30", "alliance": "LTU", "state": "3174"}, {"name": "Ynk", "power": 101300000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "name", "power": 77200000, "rank": "R3", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "mohalama", "power": 114100000, "rank": "R3", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "Chili hole", "power": 65100000, "rank": "R3", "furnace": "f30", "alliance": "LTU", "state": "3174"}, {"name": "SKYL0RDDEF", "power": 59200000, "rank": "R3", "furnace": "f30", "alliance": "LTU", "state": "3174"}, {"name": "Etrox", "power": 126200000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "labubulinds", "power": 80400000, "rank": "R3", "furnace": "fc1", "alliance": "LTU", "state": "3174"}, {"name": "Just Dee ;}", "power": 113300000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "Choso Lettuce", "power": 67900000, "rank": "R3", "furnace": "fc1", "alliance": "LTU", "state": "3174"}, {"name": "LettuceKat", "power": 135700000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "LettuceSlothy", "power": 56400000, "rank": "R3", "furnace": "f30", "alliance": "LTU", "state": "3174"}, {"name": "SIN AM", "power": 83600000, "rank": "R3", "furnace": "f29", "alliance": "LTU", "state": "3174"}, {"name": "Sarahhh farm", "power": 54400000, "rank": "R3", "furnace": "f29", "alliance": "LTU", "state": "3174"}, {"name": "cengo46", "power": 76900000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "Zigui 14", "power": 96900000, "rank": "R3", "furnace": "fc1", "alliance": "LTU", "state": "3174"}, {"name": "Adema", "power": 106600000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "Voltage", "power": 5600000, "rank": "R3", "furnace": "f22", "alliance": "LTU", "state": "3174"}, {"name": "Ala EDDINE 06", "power": 158300000, "rank": "R3", "furnace": "fc4", "alliance": "LTU", "state": "3174"}, {"name": "Caceres", "power": 129100000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "Chief 1", "power": 152100000, "rank": "R3", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "عمر محمد وردي مح", "power": 9800000, "rank": "R3", "furnace": "f26", "alliance": "LTU", "state": "3174"}, {"name": "lord518411728", "power": 91200000, "rank": "R3", "furnace": "fc4", "alliance": "LTU", "state": "3174"}, {"name": "✝ LINA ᴵᴿᵠ ✝", "power": 14100000, "rank": "R3", "furnace": "f25", "alliance": "LTU", "state": "3174"}, {"name": "Farmin Armin", "power": 69900000, "rank": "R3", "furnace": "f28", "alliance": "LTU", "state": "3174"}, {"name": "Lettuceohio", "power": 47100000, "rank": "R3", "furnace": "f27", "alliance": "LTU", "state": "3174"}, {"name": "Shrek", "power": 44500000, "rank": "R3", "furnace": "f29", "alliance": "LTU", "state": "3174"}, {"name": "RANIA", "power": 65700000, "rank": "R3", "furnace": "f30", "alliance": "LTU", "state": "3174"}, {"name": "samireno", "power": 38100000, "rank": "R3", "furnace": "f28", "alliance": "LTU", "state": "3174"}, {"name": "ladusing", "power": 28200000, "rank": "R3", "furnace": "f27", "alliance": "LTU", "state": "3174"}, {"name": "Juniper", "power": 33400000, "rank": "R3", "furnace": "f27", "alliance": "LTU", "state": "3174"}, {"name": "Remco", "power": 45300000, "rank": "R3", "furnace": "f27", "alliance": "LTU", "state": "3174"}, {"name": "Kenia_", "power": 48300000, "rank": "R3", "furnace": "f28", "alliance": "LTU", "state": "3174"}, {"name": "Lua Commander", "power": 30500000, "rank": "R3", "furnace": "f26", "alliance": "LTU", "state": "3174"}, {"name": "wavelight", "power": 115700000, "rank": "R2", "furnace": "f30", "alliance": "LTU", "state": "3174"}, {"name": "꼬마랄프K", "power": 43100000, "rank": "R2", "furnace": "f29", "alliance": "LTU", "state": "3174"}, {"name": "SEF", "power": 40200000, "rank": "R2", "furnace": "f28", "alliance": "LTU", "state": "3174"}, {"name": "ZEN", "power": 19800000, "rank": "R2", "furnace": "f26", "alliance": "LTU", "state": "3174"}, {"name": "TIA", "power": 41300000, "rank": "R2", "furnace": "f28", "alliance": "LTU", "state": "3174"}, {"name": "crist", "power": 68100000, "rank": "R2", "furnace": "f29", "alliance": "LTU", "state": "3174"}, {"name": "mini Yor", "power": 21200000, "rank": "R2", "furnace": "f25", "alliance": "LTU", "state": "3174"}, {"name": "✝nightwing✝", "power": 3400000, "rank": "R2", "furnace": "f21", "alliance": "LTU", "state": "3174"}, {"name": "chanhee", "power": 6300000, "rank": "R2", "furnace": "f20", "alliance": "LTU", "state": "3174"}, {"name": "Snackerpillar", "power": 14600000, "rank": "R2", "furnace": "f23", "alliance": "LTU", "state": "3174"}, {"name": "Nikusha", "power": 16800000, "rank": "R2", "furnace": "f23", "alliance": "LTU", "state": "3174"}, {"name": "Lin柏U", "power": 194500000, "rank": "R1", "furnace": "fc4", "alliance": "LTU", "state": "3174"}, {"name": "R K O Han", "power": 62100000, "rank": "R1", "furnace": "f30", "alliance": "LTU", "state": "3174"}, {"name": "BECKCHIN", "power": 98800000, "rank": "R1", "furnace": "fc2", "alliance": "LTU", "state": "3174"}, {"name": "Mayamaa", "power": 27900000, "rank": "R1", "furnace": "f27", "alliance": "LTU", "state": "3174"}, {"name": "lord518148969", "power": 2500000, "rank": "R1", "furnace": "f18", "alliance": "LTU", "state": "3174"}, {"name": "Sh33pdog", "power": 44700000, "rank": "R1", "furnace": "f28", "alliance": "LTU", "state": "3174"}, {"name": "lord518869968", "power": 50800000, "rank": "R1", "furnace": "f28", "alliance": "LTU", "state": "3174"}, {"name": "SAN SA", "power": 144400000, "rank": "R1", "furnace": "fc3", "alliance": "LTU", "state": "3174"}, {"name": "Contento", "power": 78500000, "rank": "R1", "furnace": "f28", "alliance": "LTU", "state": "3174"}, {"name": "diablo", "power": 1400000, "rank": "R1", "furnace": "f14", "alliance": "LTU", "state": "3174"}, {"name": "Deborah", "power": 4000000, "rank": "R1", "furnace": "f19", "alliance": "LTU", "state": "3174"}, {"name": "Mini Temu", "power": 50400000, "rank": "R1", "furnace": "f28", "alliance": "LTU", "state": "3174"}, {"name": "G AKHDAN ZIYAD", "power": 29000000, "rank": "R1", "furnace": "f26", "alliance": "LTU", "state": "3174"}, {"name": "Carooool", "power": 4600000, "rank": "R1", "furnace": "f17", "alliance": "LTU", "state": "3174"}, {"name": "Fenrisúlfr", "power": 20400000, "rank": "R5", "furnace": "f27", "alliance": "DGS", "state": "3174"}, {"name": "İset", "power": 68500000, "rank": "R4", "furnace": "fc2", "alliance": "DGS", "state": "3174"}, {"name": "mini_n1nt3nd0", "power": 137100000, "rank": "R4", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "Hecate", "power": 37900000, "rank": "R4", "furnace": "f28", "alliance": "DGS", "state": "3174"}, {"name": "小海豚", "power": 5600000, "rank": "R4", "furnace": "f21", "alliance": "DGS", "state": "3174"}, {"name": "K A S H", "power": 1900000, "rank": "R4", "furnace": "f16", "alliance": "DGS", "state": "3174"}, {"name": "discoarczi", "power": 173000000, "rank": "R3", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "dodong", "power": 202100000, "rank": "R3", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "Merica", "power": 178700000, "rank": "R3", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "ReLaG", "power": 204400000, "rank": "R3", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "Sarahhhhhhhhhhh", "power": 177300000, "rank": "R3", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "Papa CdAh", "power": 173700000, "rank": "R3", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "Jack Sparrow", "power": 162700000, "rank": "R3", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "Arte", "power": 157100000, "rank": "R3", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "Gojira", "power": 194000000, "rank": "R3", "furnace": "fc5", "alliance": "DGS", "state": "3174"}, {"name": "WITCHER", "power": 170300000, "rank": "R3", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "djoudu10", "power": 164700000, "rank": "R3", "furnace": "fc5", "alliance": "DGS", "state": "3174"}, {"name": "OscQB", "power": 140700000, "rank": "R3", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "VINS", "power": 99200000, "rank": "R3", "furnace": "fc2", "alliance": "DGS", "state": "3174"}, {"name": "f7a", "power": 120600000, "rank": "R3", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "Arminius", "power": 169100000, "rank": "R3", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "TheStaticHiss", "power": 118000000, "rank": "R3", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "LordAiden", "power": 150800000, "rank": "R3", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "Virsik", "power": 129800000, "rank": "R3", "furnace": "fc2", "alliance": "DGS", "state": "3174"}, {"name": "Hoshijiro", "power": 145200000, "rank": "R3", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "p1exa", "power": 208600000, "rank": "R3", "furnace": "fc5", "alliance": "DGS", "state": "3174"}, {"name": "Sina", "power": 149000000, "rank": "R3", "furnace": "fc5", "alliance": "DGS", "state": "3174"}, {"name": "Little_monster", "power": 191600000, "rank": "R3", "furnace": "fc5", "alliance": "DGS", "state": "3174"}, {"name": "Murret", "power": 96500000, "rank": "R3", "furnace": "fc2", "alliance": "DGS", "state": "3174"}, {"name": "Spuddy", "power": 115700000, "rank": "R3", "furnace": "fc1", "alliance": "DGS", "state": "3174"}, {"name": "ZacK ツ", "power": 134200000, "rank": "R2", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "MRX", "power": 78500000, "rank": "R2", "furnace": "f30", "alliance": "DGS", "state": "3174"}, {"name": "하루살이", "power": 132400000, "rank": "R2", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "Moeed", "power": 141600000, "rank": "R2", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "YEYE", "power": 163900000, "rank": "R2", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "Davyd", "power": 166500000, "rank": "R2", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "Xebec", "power": 101800000, "rank": "R2", "furnace": "fc2", "alliance": "DGS", "state": "3174"}, {"name": "Volodymyr", "power": 86400000, "rank": "R2", "furnace": "fc2", "alliance": "DGS", "state": "3174"}, {"name": "Homer", "power": 158700000, "rank": "R2", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "MaviŞ", "power": 104700000, "rank": "R2", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "Ldyozzy2", "power": 25300000, "rank": "R2", "furnace": "f26", "alliance": "DGS", "state": "3174"}, {"name": "miniSergey777", "power": 51200000, "rank": "R2", "furnace": "f28", "alliance": "DGS", "state": "3174"}, {"name": "Koszmarek", "power": 146400000, "rank": "R1", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "Chai", "power": 123900000, "rank": "R1", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "Carashi", "power": 129100000, "rank": "R1", "furnace": "fc2", "alliance": "DGS", "state": "3174"}, {"name": "aboali@07715926", "power": 101500000, "rank": "R1", "furnace": "fc2", "alliance": "DGS", "state": "3174"}, {"name": "JesúsJMA", "power": 121600000, "rank": "R1", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "ABIGAIL", "power": 44500000, "rank": "R1", "furnace": "f29", "alliance": "DGS", "state": "3174"}, {"name": "chouchou", "power": 100000000, "rank": "R1", "furnace": "fc2", "alliance": "DGS", "state": "3174"}, {"name": "Azeeking", "power": 96000000, "rank": "R1", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "Lord Prosran", "power": 135800000, "rank": "R1", "furnace": "fc3", "alliance": "DGS", "state": "3174"}, {"name": "Mokuuaa", "power": 185800000, "rank": "R1", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "TootToot", "power": 156900000, "rank": "R1", "furnace": "fc4", "alliance": "DGS", "state": "3174"}, {"name": "Umbra Mortis", "power": 42100000, "rank": "R1", "furnace": "f29", "alliance": "DGS", "state": "3174"}, {"name": "BabyHamster", "power": 59300000, "rank": "R1", "furnace": "f30", "alliance": "DGS", "state": "3174"}, {"name": "Crystalite", "power": 38700000, "rank": "R1", "furnace": "f28", "alliance": "DGS", "state": "3174"}, {"name": "Hoshijiro RSS", "power": 17000000, "rank": "R1", "furnace": "f24", "alliance": "DGS", "state": "3174"}, {"name": "Viktor", "power": 49600000, "rank": "R1", "furnace": "f30", "alliance": "DGS", "state": "3174"}, {"name": "mfkn lynnie", "power": 22500000, "rank": "R1", "furnace": "f27", "alliance": "DGS", "state": "3174"}];
+
+/* ============ CONFIG ============ */
+const BUCKET = 25_000_000;
+const RANK_ORDER = ["R5","R4","R3","R2","R1"]; // bottom to top stacking
+const RANK_COLORS = { R5:"#3B5BFF", R4:"#D900FF", R3:"#00F0FF", R2:"#FFD500", R1:"#FF3B6B" };
+const ALLIANCE_PALETTE = ["#00F0FF","#D900FF","#FFD500","#FF3B6B","#3B5BFF","#00FF88","#FF8800","#B266FF","#FF00AA","#88FF00"];
+const POWER_BRACKETS = [
+  { label: "<50m",     min: 0,           max: 50_000_000 },
+  { label: "50-100m",  min: 50_000_000,  max: 100_000_000 },
+  { label: "100-200m", min: 100_000_000, max: 200_000_000 },
+  { label: "200-300m", min: 200_000_000, max: 300_000_000 },
+  { label: "300m+",    min: 300_000_000, max: Infinity }
+];
+const FURNACE_ORDER = (() => {
+  // put fc5..fc1 first, then f30..f1
+  const fcs = ["fc5","fc4","fc3","fc2","fc1"];
+  const fs = [];
+  for (let i = 30; i >= 1; i--) fs.push("f"+i);
+  return fcs.concat(fs);
+})();
+
+/* ============ STATE ============ */
+const state = {
+  view: "alliance",           // "alliance" | "state"
+  colorMode: "rank",          // used in state view: "rank" | "alliance"
+  filters: {
+    "alliance-3174": new Set(),
+    "alliance-3126": new Set(),
+    rank: new Set(),
+    power: new Set(),
+    furnace: new Set()
+  },
+  // Keyed like "state|alliance|bucketUpperBound" for alliance view
+  // or "state|bucketUpperBound" for state view
+  selectedBar: null
+};
+
+/* ============ HELPERS ============ */
+const fmtPower = (n) => {
+  if (n >= 1e9) return (n/1e9).toFixed(2) + "B";
+  if (n >= 1e6) return (n/1e6).toFixed(n >= 1e8 ? 0 : 1) + "M";
+  if (n >= 1e3) return (n/1e3).toFixed(0) + "K";
+  return String(n);
+};
+const fmtBucket = (b) => Math.round(b/1e6) + "m";
+const bucketFor = (p) => {
+  if (p <= 0) return BUCKET;
+  return Math.ceil(p / BUCKET) * BUCKET;
+};
+const roundUp50M = (x) => Math.ceil(x / 50_000_000) * 50_000_000;
+
+/* ============ DATA PREP ============ */
+// Augment records with bucket + power bracket + furnace group
+RAW_DATA.forEach(r => {
+  r.bucket = bucketFor(r.power);
+  for (const br of POWER_BRACKETS) {
+    if (r.power >= br.min && r.power < br.max) { r.powerBracket = br.label; break; }
+  }
+  // Furnace group: fc levels stay individual (fc1..fc5); anything f1-f30 collapses into "f1-f30"
+  if (r.furnace && r.furnace.startsWith("fc")) r.furnaceGroup = r.furnace;
+  else if (r.furnace && r.furnace.startsWith("f")) r.furnaceGroup = "f1-f30";
+  else r.furnaceGroup = "";
+});
+
+const STATES = ["3174","3126"];
+// Total power per alliance across the full (unfiltered) dataset
+const alliancePowerTotals = {};
+RAW_DATA.forEach(r => { alliancePowerTotals[r.alliance] = (alliancePowerTotals[r.alliance]||0) + r.power; });
+const alliancesByState = {};
+STATES.forEach(s => {
+  const uniq = Array.from(new Set(RAW_DATA.filter(r => r.state === s).map(r => r.alliance)));
+  uniq.sort((a, b) => (alliancePowerTotals[b]||0) - (alliancePowerTotals[a]||0));
+  alliancesByState[s] = uniq;
+});
+const allAlliances = Array.from(new Set(RAW_DATA.map(r => r.alliance)));
+allAlliances.sort((a, b) => (alliancePowerTotals[b]||0) - (alliancePowerTotals[a]||0));
+const allianceColorMap = {};
+allAlliances.forEach((a, i) => { allianceColorMap[a] = ALLIANCE_PALETTE[i % ALLIANCE_PALETTE.length]; });
+
+// Furnace groups for the filter: the fc levels present in the data (fc5..fc1),
+// plus a single "f1-f30" group if any f-level players exist.
+const furnaceValues = (() => {
+  const present = new Set(RAW_DATA.map(r => r.furnaceGroup).filter(Boolean));
+  const out = [];
+  ["fc5","fc4","fc3","fc2","fc1"].forEach(g => { if (present.has(g)) out.push(g); });
+  if (present.has("f1-f30")) out.push("f1-f30");
+  return out;
+})();
+
+/* ============ FILTERING ============ */
+function filteredData() {
+  const f = state.filters;
+  return RAW_DATA.filter(r => {
+    // Alliance filter: per-state. Empty set = all.
+    const aKey = "alliance-" + r.state;
+    if (f[aKey].size > 0 && !f[aKey].has(r.alliance)) return false;
+    if (f.rank.size > 0 && !f.rank.has(r.rank)) return false;
+    if (f.power.size > 0 && !f.power.has(r.powerBracket)) return false;
+    if (f.furnace.size > 0 && !f.furnace.has(r.furnaceGroup)) return false;
+    return true;
+  });
+}
+
+/* ============ SHARED SCALES ============ */
+function computeShared(data) {
+  // Shared Y max: across both states' worst-case bucket total under current view
+  let maxBucketTotal = 0;
+  let minBucket = Infinity, maxBucket = -Infinity;
+
+  STATES.forEach(s => {
+    const sData = data.filter(r => r.state === s);
+    if (state.view === "alliance") {
+      const alliances = Array.from(new Set(sData.map(r => r.alliance)));
+      alliances.forEach(a => {
+        const adata = sData.filter(r => r.alliance === a);
+        const byBucket = {};
+        adata.forEach(r => { byBucket[r.bucket] = (byBucket[r.bucket]||0) + r.power; });
+        Object.entries(byBucket).forEach(([b, v]) => {
+          if (v > maxBucketTotal) maxBucketTotal = v;
+          const bn = +b;
+          if (bn < minBucket) minBucket = bn;
+          if (bn > maxBucket) maxBucket = bn;
+        });
+      });
+    } else {
+      const byBucket = {};
+      sData.forEach(r => { byBucket[r.bucket] = (byBucket[r.bucket]||0) + r.power; });
+      Object.entries(byBucket).forEach(([b, v]) => {
+        if (v > maxBucketTotal) maxBucketTotal = v;
+        const bn = +b;
+        if (bn < minBucket) minBucket = bn;
+        if (bn > maxBucket) maxBucket = bn;
+      });
+    }
+  });
+
+  if (!isFinite(minBucket)) { minBucket = BUCKET; maxBucket = BUCKET; }
+  const yMax = roundUp50M(maxBucketTotal) || 50_000_000;
+  // bucket list largest -> smallest
+  const buckets = [];
+  for (let b = maxBucket; b >= minBucket; b -= BUCKET) buckets.push(b);
+  return { yMax, buckets };
+}
+
+/* ============ RENDER ============ */
+function render() {
+  const data = filteredData();
+  const { yMax, buckets } = computeShared(data);
+
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+
+  // Update color-mode toggle visibility
+  document.getElementById("colorModeGroup").style.display = state.view === "state" ? "flex" : "none";
+
+  // Build legend based on view/color mode
+  const legendContainer = document.createElement("div");
+
+  STATES.forEach(s => {
+    const col = document.createElement("div");
+    col.className = "state-col";
+
+    const sData = data.filter(r => r.state === s);
+    const total = sData.reduce((sum, r) => sum + r.power, 0);
+
+    const header = document.createElement("div");
+    header.className = "state-header";
+    header.innerHTML = `
+      <div class="name">STATE ${s}</div>
+      <div class="total">Total: <strong>${fmtPower(total)}</strong> · ${sData.length} players · y-max ${fmtPower(yMax)}</div>
+    `;
+    col.appendChild(header);
+
+    // Legend per state column
+    col.appendChild(buildLegend(s));
+
+    if (state.view === "alliance") {
+      renderAllianceView(col, s, sData, yMax, buckets);
+    } else {
+      renderStateView(col, s, sData, yMax, buckets);
+    }
+
+    main.appendChild(col);
+  });
+}
+
+function buildLegend(s) {
+  const wrap = document.createElement("div");
+  wrap.className = "legend";
+  if (state.view === "alliance" || state.colorMode === "rank") {
+    RANK_ORDER.slice().reverse().forEach(r => {  // legend R1..R5
+      const item = document.createElement("div");
+      item.className = "legend-item";
+      item.innerHTML = `<span class="legend-swatch" style="background:${RANK_COLORS[r]}"></span>${r}`;
+      wrap.appendChild(item);
+    });
+  } else {
+    // alliance coloring in state view — show this state's alliances
+    alliancesByState[s].forEach(a => {
+      const item = document.createElement("div");
+      item.className = "legend-item";
+      item.innerHTML = `<span class="legend-swatch" style="background:${allianceColorMap[a]}"></span>${a}`;
+      wrap.appendChild(item);
+    });
+  }
+  return wrap;
+}
+
+function renderAllianceView(col, stateId, sData, yMax, buckets) {
+  // Alliances sorted by total power desc — respecting filtered data
+  const totals = {};
+  sData.forEach(r => { totals[r.alliance] = (totals[r.alliance]||0) + r.power; });
+  const alliances = Object.keys(totals).sort((a,b) => totals[b] - totals[a]);
+
+  if (alliances.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No data matches current filters";
+    col.appendChild(empty);
+    return;
+  }
+
+  alliances.forEach(a => {
+    const aData = sData.filter(r => r.alliance === a);
+    const card = document.createElement("div");
+    card.className = "alliance-chart";
+
+    const title = document.createElement("div");
+    title.className = "alliance-title";
+    title.innerHTML = `<span>${a}</span><span class="total">Total: ${fmtPower(totals[a])} · ${aData.length}</span>`;
+    card.appendChild(title);
+
+    const chartWrap = document.createElement("div");
+    chartWrap.className = "chart-wrap";
+    chartWrap.appendChild(drawStackedBars({
+      container: card,
+      data: aData,
+      buckets,
+      yMax,
+      stackBy: "rank",
+      colorFn: (r) => RANK_COLORS[r] || "#888",
+      stateId,
+      scopeId: a,
+      height: 170
+    }));
+    card.appendChild(chartWrap);
+    col.appendChild(card);
+  });
+}
+
+function renderStateView(col, stateId, sData, yMax, buckets) {
+  const card = document.createElement("div");
+  card.className = "state-chart";
+
+  if (sData.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No data matches current filters";
+    col.appendChild(empty);
+    return;
+  }
+
+  const total = sData.reduce((s, r) => s + r.power, 0);
+  const title = document.createElement("div");
+  title.className = "alliance-title";
+  title.innerHTML = `<span>All alliances — ${stateId}</span><span class="total">Total: ${fmtPower(total)} · ${sData.length}</span>`;
+  card.appendChild(title);
+
+  const stackBy = state.colorMode === "rank" ? "rank" : "alliance";
+  const colorFn = state.colorMode === "rank"
+    ? (key) => RANK_COLORS[key] || "#888"
+    : (key) => allianceColorMap[key] || "#888";
+
+  card.appendChild(drawStackedBars({
+    container: card,
+    data: sData,
+    buckets,
+    yMax,
+    stackBy,
+    colorFn,
+    stateId,
+    scopeId: "__state__",
+    height: 320
+  }));
+
+  col.appendChild(card);
+}
+
+function drawStackedBars({ container, data, buckets, yMax, stackBy, colorFn, stateId, scopeId, height }) {
+  // SVG chart with click handlers
+  const margin = { top: 8, right: 10, bottom: 34, left: 52 };
+  const W = 600; // viewBox width — SVG scales to parent
+  const H = height;
+  const innerW = W - margin.left - margin.right;
+  const innerH = H - margin.top - margin.bottom;
+
+  const xCount = buckets.length;
+  const barW = Math.max(2, (innerW / xCount) * 0.85);
+  const bandW = innerW / xCount;
+
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.style.width = "100%";
+  svg.style.height = H + "px";
+
+  const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+  g.setAttribute("transform", `translate(${margin.left},${margin.top})`);
+  svg.appendChild(g);
+
+  // Y gridlines + labels (6 ticks)
+  const yTicks = 5;
+  for (let i = 0; i <= yTicks; i++) {
+    const v = (yMax * i) / yTicks;
+    const y = innerH - (v / yMax) * innerH;
+
+    const gridLine = document.createElementNS("http://www.w3.org/2000/svg","line");
+    gridLine.setAttribute("x1", 0); gridLine.setAttribute("x2", innerW);
+    gridLine.setAttribute("y1", y); gridLine.setAttribute("y2", y);
+    gridLine.setAttribute("class","grid-line");
+    g.appendChild(gridLine);
+
+    const lbl = document.createElementNS("http://www.w3.org/2000/svg","text");
+    lbl.setAttribute("x", -6); lbl.setAttribute("y", y + 3);
+    lbl.setAttribute("text-anchor","end");
+    lbl.setAttribute("class","axis-text");
+    lbl.textContent = fmtPower(v);
+    g.appendChild(lbl);
+  }
+
+  // Build stacked data per bucket
+  const stackKeys = stackBy === "rank" ? RANK_ORDER : alliancesByState[stateId];
+  // For alliance stacking, sort largest-first so big alliances are at bottom (visually more stable)
+  let stackOrder = stackKeys.slice();
+  if (stackBy === "alliance") {
+    const totals = {};
+    data.forEach(r => { totals[r.alliance] = (totals[r.alliance]||0) + r.power; });
+    stackOrder.sort((a, b) => (totals[a]||0) - (totals[b]||0)); // smallest at bottom? Actually largest at bottom
+    stackOrder.reverse(); // now largest first; bottom of stack is stackOrder[0]
+  }
+
+  buckets.forEach((b, i) => {
+    const cx = i * bandW + bandW/2;
+    // Stack bars from bottom to top according to stackOrder[0] .. last
+    let yAccum = 0;
+    const barGroup = document.createElementNS("http://www.w3.org/2000/svg","g");
+    barGroup.classList.add("bar-group");
+    const selKey = `${stateId}|${scopeId}|${b}`;
+    if (state.selectedBar === selKey) barGroup.classList.add("selected");
+    barGroup.setAttribute("data-selkey", selKey);
+
+    // bucket rows
+    const rowsInBucket = data.filter(r => r.bucket === b);
+    if (rowsInBucket.length === 0) {
+      g.appendChild(barGroup);
+      return;
+    }
+
+    // per-key sums
+    const perKey = {};
+    rowsInBucket.forEach(r => {
+      const k = stackBy === "rank" ? r.rank : r.alliance;
+      perKey[k] = (perKey[k]||0) + r.power;
+    });
+
+    stackOrder.forEach(k => {
+      const v = perKey[k] || 0;
+      if (v <= 0) return;
+      const barH = (v / yMax) * innerH;
+      const y = innerH - yAccum - barH;
+      const rect = document.createElementNS("http://www.w3.org/2000/svg","rect");
+      rect.setAttribute("x", cx - barW/2);
+      rect.setAttribute("y", y);
+      rect.setAttribute("width", barW);
+      rect.setAttribute("height", barH);
+      rect.setAttribute("fill", colorFn(k));
+      rect.setAttribute("class","bar");
+      barGroup.appendChild(rect);
+      yAccum += barH;
+    });
+
+    // Invisible hit-area covering entire column height so thin bars are clickable
+    const hit = document.createElementNS("http://www.w3.org/2000/svg","rect");
+    hit.setAttribute("x", cx - bandW/2);
+    hit.setAttribute("y", 0);
+    hit.setAttribute("width", bandW);
+    hit.setAttribute("height", innerH);
+    hit.setAttribute("fill", "transparent");
+    hit.style.cursor = "pointer";
+    hit.addEventListener("click", (e) => {
+      e.stopPropagation();
+      onBarClick({ stateId, scopeId, bucket: b, rowsInBucket, containerCard: container });
+    });
+    // Tooltip
+    const tt = document.createElementNS("http://www.w3.org/2000/svg","title");
+    const bucketLower = Math.max(0, b - BUCKET);
+    const totalInBucket = rowsInBucket.reduce((s, r) => s + r.power, 0);
+    tt.textContent = `${fmtBucket(bucketLower)}–${fmtBucket(b)}\n${rowsInBucket.length} players · ${fmtPower(totalInBucket)}`;
+    hit.appendChild(tt);
+    barGroup.appendChild(hit);
+
+    g.appendChild(barGroup);
+  });
+
+  // X axis labels (every bucket, rotated)
+  buckets.forEach((b, i) => {
+    const cx = i * bandW + bandW/2;
+    const t = document.createElementNS("http://www.w3.org/2000/svg","text");
+    t.setAttribute("x", cx);
+    t.setAttribute("y", innerH + 10);
+    t.setAttribute("transform", `rotate(-45 ${cx} ${innerH + 10})`);
+    t.setAttribute("text-anchor","end");
+    t.setAttribute("class","axis-text-small");
+    t.textContent = fmtBucket(b);
+    g.appendChild(t);
+  });
+
+  return svg;
+}
+
+/* ============ CLICK / TABLE ============ */
+function onBarClick({ stateId, scopeId, bucket, rowsInBucket, containerCard }) {
+  const selKey = `${stateId}|${scopeId}|${bucket}`;
+
+  // Remove any existing open table panel
+  document.querySelectorAll(".table-panel").forEach(el => el.remove());
+
+  if (state.selectedBar === selKey) {
+    // toggle off
+    state.selectedBar = null;
+    render();
+    return;
+  }
+  state.selectedBar = selKey;
+
+  // Build panel
+  const sorted = rowsInBucket.slice().sort((a, b) => b.power - a.power);
+  const panel = document.createElement("div");
+  panel.className = "table-panel";
+  const bucketLower = Math.max(0, bucket - BUCKET);
+  const totalP = sorted.reduce((s, r) => s + r.power, 0);
+  panel.innerHTML = `
+    <div class="table-panel-header">
+      <div class="title">${stateId} · ${scopeId === "__state__" ? "ALL" : scopeId} · ${fmtBucket(bucketLower)}–${fmtBucket(bucket)} · ${sorted.length} players · ${fmtPower(totalP)}</div>
+      <button class="close" title="Close">×</button>
+    </div>
+    <table class="players">
+      <thead><tr>
+        <th>Chief</th><th>Power</th><th>Rank</th><th>Furnace</th><th>Alliance</th>
+      </tr></thead>
+      <tbody>
+        ${sorted.map(r => `
+          <tr>
+            <td>${escapeHtml(r.name)}</td>
+            <td>${fmtPower(r.power)}</td>
+            <td><span class="rank-badge ${r.rank}">${r.rank}</span></td>
+            <td>${escapeHtml(r.furnace||"-")}</td>
+            <td>${escapeHtml(r.alliance)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  panel.querySelector(".close").addEventListener("click", () => {
+    state.selectedBar = null;
+    render();
+  });
+  containerCard.appendChild(panel);
+
+  // Redraw to add .selected class to the chosen bar-group
+  render();
+  // After render, the panel was removed by re-rendering. We need to re-attach.
+  // Simpler: append again by finding the right card and adding the panel there
+  const cards = document.querySelectorAll(".alliance-chart, .state-chart");
+  for (const c of cards) {
+    const sel = c.querySelector(`.bar-group[data-selkey="${selKey}"]`);
+    if (sel) {
+      c.appendChild(panel);
+      break;
+    }
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* ============ FILTER UI ============ */
+function buildFilters() {
+  // Alliance per state
+  STATES.forEach(s => {
+    const container = document.getElementById("filter-alliance-" + s);
+    container.innerHTML = "";
+    alliancesByState[s].forEach(a => {
+      const chip = document.createElement("button");
+      chip.className = "chip";
+      chip.textContent = a;
+      chip.addEventListener("click", () => toggleFilter("alliance-" + s, a, chip));
+      container.appendChild(chip);
+    });
+  });
+
+  // Rank
+  const rankCon = document.getElementById("filter-rank");
+  ["R5","R4","R3","R2","R1"].forEach(r => {
+    const chip = document.createElement("button");
+    chip.className = "chip rank-" + r;
+    chip.textContent = r;
+    chip.addEventListener("click", () => toggleFilter("rank", r, chip));
+    rankCon.appendChild(chip);
+  });
+
+  // Power
+  const pCon = document.getElementById("filter-power");
+  POWER_BRACKETS.forEach(br => {
+    const chip = document.createElement("button");
+    chip.className = "chip";
+    chip.textContent = br.label;
+    chip.addEventListener("click", () => toggleFilter("power", br.label, chip));
+    pCon.appendChild(chip);
+  });
+
+  // Furnace
+  const fCon = document.getElementById("filter-furnace");
+  furnaceValues.forEach(fv => {
+    const chip = document.createElement("button");
+    chip.className = "chip";
+    chip.textContent = fv;
+    chip.addEventListener("click", () => toggleFilter("furnace", fv, chip));
+    fCon.appendChild(chip);
+  });
+}
+
+function toggleFilter(key, value, chipEl) {
+  const set = state.filters[key];
+  if (set.has(value)) { set.delete(value); chipEl.classList.remove("active"); }
+  else { set.add(value); chipEl.classList.add("active"); }
+  state.selectedBar = null;
+  render();
+}
+
+function clearFilter(key) {
+  state.filters[key].clear();
+  // Remove active class from all chips in the corresponding container
+  const containerId = "filter-" + key;
+  const c = document.getElementById(containerId);
+  if (c) c.querySelectorAll(".chip.active").forEach(el => el.classList.remove("active"));
+  state.selectedBar = null;
+  render();
+}
+
+/* ============ VIEW / COLOR TOGGLES ============ */
+document.getElementById("viewToggle").addEventListener("click", (e) => {
+  const btn = e.target.closest(".toggle-btn");
+  if (!btn) return;
+  document.querySelectorAll("#viewToggle .toggle-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.view = btn.dataset.view;
+  state.selectedBar = null;
+  render();
+});
+
+document.getElementById("colorToggle").addEventListener("click", (e) => {
+  const btn = e.target.closest(".toggle-btn");
+  if (!btn) return;
+  document.querySelectorAll("#colorToggle .toggle-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.colorMode = btn.dataset.color;
+  state.selectedBar = null;
+  render();
+});
+
+document.querySelectorAll(".filter-select-all").forEach(el => {
+  el.addEventListener("click", () => clearFilter(el.dataset.clear));
+});
+
+/* ============ INIT ============ */
+buildFilters();
+render();
+</script>
+</body>
+</html>
